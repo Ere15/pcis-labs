@@ -3,6 +3,8 @@
 Проект для выполнения двух исследовательских заданий по проектированию облачных приложений.
 Исходное задание: [`docs/Задание_магистры_ПCИС.pdf`](docs/Задание_магистры_ПCИС.pdf).
 
+Репозиторий на GitHub: <https://github.com/Ere15/pcis-labs>
+
 ## Структура
 
 - `lab1-postgres-ha/` — отказоустойчивость PostgreSQL:
@@ -41,7 +43,7 @@
 - [x] Задание 1: приложение + docker-compose + инструкция (`lab1-postgres-ha/`)
 - [x] Задание 2: отчёт (`lab2-keycloak/docs/report.pdf`, 10 стр., ГУАП)
 - [x] Задание 2: приложение + docker-compose + инструкция (`lab2-keycloak/`)
-- [ ] Публикация на GitHub (git-remote в рабочей копии пока не настроен)
+- [x] Публикация на GitHub: https://github.com/Ere15/pcis-labs
 
 ## Быстрый запуск
 
