@@ -13,6 +13,7 @@
 - `lab2-keycloak/` — авторизация через Keycloak:
   - `docs/` — отчёт `report.md` / `report.docx` / `report.pdf` (10 страниц, оформлен по шаблону ГУАП);
   - `app/` — React + nginx, BFF (OAuth2/OIDC + PKCE), PostgreSQL, 2 реплики Keycloak (общая БД, Infinispan `jdbc-ping`); `docker-compose.yml` и инструкция в `README.md`.
+- `docs/images/` — скриншоты работающих стендов (`lab1-before/after/ui/compare`, `lab2-*`), вставленные в отчёты.
 
 ## Требования задания
 
@@ -44,6 +45,7 @@
 - [x] Задание 2: отчёт (`lab2-keycloak/docs/report.pdf`, 10 стр., ГУАП)
 - [x] Задание 2: приложение + docker-compose + инструкция (`lab2-keycloak/`)
 - [x] Публикация на GitHub: https://github.com/Ere15/pcis-labs
+- [x] В обоих отчётах: раздел 2.4 «Практическая реализация стенда», ссылка на репозиторий и скриншоты работающих приложений.
 
 ## Быстрый запуск
 

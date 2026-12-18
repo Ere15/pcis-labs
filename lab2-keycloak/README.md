@@ -5,7 +5,7 @@
 
 ## Состав
 
-- `docs/report.md`, `docs/report.docx`, `docs/report.pdf` — отчёт на 10 страницах по шаблону ГУАП (титульный лист, содержание, введение, два раздела, заключение, список использованных источников; Times New Roman 12 пт, интервал 1,5, поля 30/15/20/20 мм).
+- `docs/report.md`, `docs/report.docx`, `docs/report.pdf` — отчёт на 10 страницах по шаблону ГУАП (титульный лист, содержание, введение, два раздела, заключение, список использованных источников; Times New Roman 12 пт, интервал 1,5, поля 30/15/20/20 мм); раздел 2.4 «Практическая реализация стенда» и рисунок 1 со скриншотами формы входа Keycloak и интерфейса приложения (`docs/images/`).
 - `app/frontend/` — React + Vite в nginx; проксирует `/api/` в BFF, а `/realms/`, `/resources/`, `/js/`, `/admin/` — в Keycloak (round-robin между репликами).
 - `app/bff/` — Node.js/Express: Authorization Code + PKCE, проверка ID/access-токенов по JWKS, HttpOnly-сессия, заметки и админ-панель.
 - `app/keycloak/realm-pcis.json` — realm `pcis`: клиент `pcis-web` (confidential, PKCE S256), роли `app-user`/`app-admin`, тестовые пользователи.
