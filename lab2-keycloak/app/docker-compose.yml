@@ -1,0 +1,118 @@
+name: pcis-lab2
+
+x-keycloak-env: &keycloak-env
+  KC_DB: postgres
+  KC_DB_URL: jdbc:postgresql://postgres:5432/keycloak
+  KC_DB_USERNAME: keycloak
+  KC_DB_PASSWORD: keycloak
+  KC_HOSTNAME: http://localhost:8080
+  KC_PROXY_HEADERS: xforwarded
+  KC_HTTP_ENABLED: "true"
+  KC_HEALTH_ENABLED: "true"
+  KC_METRICS_ENABLED: "true"
+  KC_BOOTSTRAP_ADMIN_USERNAME: admin
+  KC_BOOTSTRAP_ADMIN_PASSWORD: admin
+  KC_CACHE: ispn
+  KC_CACHE_STACK: jdbc-ping
+
+x-keycloak-common: &keycloak-common
+  image: quay.io/keycloak/keycloak:26.8.3
+  restart: unless-stopped
+  networks: [lab2]
+  command: ["start", "--import-realm"]
+  volumes:
+    - ./keycloak/realm-pcis.json:/opt/keycloak/data/import/realm-pcis.json:ro
+  environment: *keycloak-env
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    networks: [lab2]
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: postgres
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./db/init.sql:/docker-entrypoint-initdb.d/10-init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d postgres"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  keycloak1:
+    <<: *keycloak-common
+    hostname: keycloak1
+    environment:
+      <<: *keycloak-env
+      KC_CACHE_EMBEDDED_NODE_NAME: keycloak1
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "bash -c 'exec 3<>/dev/tcp/127.0.0.1/9000; printf \"GET /health/ready HTTP/1.0\\r\\n\\r\\n\" >&3; grep -q \"200 OK\" <&3'",
+        ]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 30s
+
+  keycloak2:
+    <<: *keycloak-common
+    hostname: keycloak2
+    environment:
+      <<: *keycloak-env
+      KC_CACHE_EMBEDDED_NODE_NAME: keycloak2
+    depends_on:
+      keycloak1:
+        condition: service_healthy
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "bash -c 'exec 3<>/dev/tcp/127.0.0.1/9000; printf \"GET /health/ready HTTP/1.0\\r\\n\\r\\n\" >&3; grep -q \"200 OK\" <&3'",
+        ]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 30s
+
+  bff:
+    build: ./bff
+    restart: unless-stopped
+    networks: [lab2]
+    environment:
+      PORT: 3000
+      DATABASE_URL: postgres://app:app@postgres:5432/appdb
+      PUBLIC_BASE_URL: http://localhost:8080
+      INTERNAL_BASE_URL: http://frontend
+      OIDC_REALM: pcis
+      OIDC_CLIENT_ID: pcis-web
+      OIDC_CLIENT_SECRET: pcis-web-secret
+      SESSION_SECRET: lab2-session-secret-change-me-32bytes-minimum
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  frontend:
+    build: ./frontend
+    restart: unless-stopped
+    networks: [lab2]
+    ports:
+      - "8080:80"
+    depends_on:
+      - bff
+      - keycloak1
+      - keycloak2
+
+networks:
+  lab2:
+    driver: bridge
+
+volumes:
+  pgdata:
